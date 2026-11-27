@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control - Bolivar Exchange</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; color: #333; }
+        .control-group { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #0056b3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #004494; }
+        .status-box { background: #e3f2fd; padding: 15px; border-radius: 4px; margin-top: 10px; }
+        .btn-approve { background: #28a745; width: 100%; margin-top: 10px; }
+        .btn-reset { background: #6c757d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛠️ Admin Control Panel</h1>
+    <p>Use this panel to control what the user sees on their screen.</p>
+
+    <!-- 1. Set Fee -->
+    <div class="control-group">
+        <label>1. Set Scam Fee Amount (USD):</label>
+        <input type="number" id="feeInput" placeholder="e.g. 50.00">
+        <button onclick="setFee()" style="margin-top:5px;">Update Fee on User Screen</button>
+    </div>
+
+    <!-- 2. Set QR Code -->
+    <div class="control-group">
+        <label>2. Set QR Code Image URL:</label>
+        <input type="text" id="qrInput" placeholder="Paste direct link to your QR image (e.g., https://imgur.com/abc.png)">
+        <button onclick="setQR()" style="margin-top:5px;">Update QR on User Screen</button>
+    </div>
+
+    <!-- 3. Approve Payment -->
+    <div class="control-group">
+        <label>3. Payment Status:</label>
+        <div class="status-box">
+            Current Status: <span id="currentStatus">Pending</span>
+        </div>
+        <button class="btn-approve" onclick="approvePayment()">✅ APPROVE PAYMENT (Unlock Withdraw)</button>
+        <button class="btn-reset" onclick="resetStatus()">❌ Reset / Reject</button>
+    </div>
+
+    <!-- 4. View Receipts (Simulated) -->
+    <div class="control-group">
+        <label>4. Incoming Receipts:</label>
+        <ul id="receiptList" style="padding-left:20px; color:#666;">
+            <li>No receipts received yet.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Load current state
+    window.onload = function() {
+        const fee = localStorage.getItem('scam_fee');
+        const qr = localStorage.getItem('scam_qr');
+        const status = localStorage.getItem('scam_status');
+
+        if(fee) document.getElementById('feeInput').value = fee;
+        if(qr) document.getElementById('qrInput').value = qr;
+        if(status) document.getElementById('currentStatus').innerText = status;
+    };
+
+    function setFee() {
+        const val = document.getElementById('feeInput').value;
+        localStorage.setItem('scam_fee', '$' + val);
+        alert('Fee updated on user screen!');
+    }
+
+    function setQR() {
+        const val = document.getElementById('qrInput').value;
+        localStorage.setItem('scam_qr', val);
+        alert('QR Code updated on user screen!');
+    }
+
+    function approvePayment() {
+        localStorage.setItem('scam_status', 'approved');
+        document.getElementById('currentStatus').innerText = 'Approved';
+        alert('User screen now shows "Payment Verified"!');
+    }
+
+    function resetStatus() {
+        localStorage.setItem('scam_status', 'pending');
+        document.getElementById('currentStatus').innerText = 'Pending';
+    }
+
+    // Simulate receiving a receipt
+    document.getElementById('receiptInput')?.addEventListener('change', function() {
+        // In a real app, this would save the file. Here we just log it.
+        const li = document.createElement('li
