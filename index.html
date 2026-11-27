@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolívar Exchange | Terminal Profesional</title>
+    <!-- Professional Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0e11;
+            --bg-card: #1e2329;
+            --bg-hover: #2b3139;
+            --primary: #fcd535; /* Binance-style Yellow */
+            --text-main: #eaecef;
+            --text-sub: #848e9c;
+            --success: #0ecb81;
+            --danger: #f6465d;
+            --border: #2b3139;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            height: 64px;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-card);
+        }
+        .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+        .logo span { color: var(--primary); }
+        .user-nav { display: flex; gap: 20px; align-items: center; font-size: 14px; }
+        .nav-item { cursor: pointer; color: var(--text-sub); transition: 0.2s; }
+        .nav-item:hover { color: var(--text-main); }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 24px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: transparent;
+            padding-top: 20px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-sub);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .menu-item:hover, .menu-item.active { background-color: var(--bg-card); color: var(--text-main); }
+        .menu-item i { width: 20px; text-align: center; }
+
+        /* Main Content */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border);
+        }
+        .balance-card {
+            background: linear-gradient(145deg, #2b3139, #1e2329);
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-label { color: var(--text-sub); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .balance-value { font-size: 32px; font-weight: 700; margin: 10px 0; color: #fff; }
+        .usd-val { color: var(--text-sub); font-size: 14px; }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--text-sub); }
+
+        /* Market Table */
+        .market-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .coin-name { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        .coin-icon { width: 20px; height: 20px; border-radius: 50%; background: #555; }
+        .price-up { color: var(--success); }
+        .price-down { color: var(--danger); }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Payment Modal (Professional Look) */
+        .payment-modal {
+            background: var(--bg-card);
+            width: 480px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .close-btn { background: none; border: none; color: var(--text-sub); font-size: 20px; cursor: pointer; }
+        
+        .modal-body { padding: 24px; }
+        .alert-box {
+            background: rgba(252, 213, 53, 0.1);
+            border: 1px solid rgba(252, 213, 53, 0.3);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-weight: bold;
+            border: 1px dashed #ccc;
+        }
+        
+        .upload-section { margin-top: 20px; }
+        .file-input-wrapper {
+            border: 1px dashed var(--border);
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-sub);
+            transition: 0.2s;
+        }
+        .file-input-wrapper:hover { border-color: var(--primary); color: var(--primary); }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status-text { font-size: 13px; color: var(--text-sub); }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border-left: 4px solid var(--success);
+            padding: 16px 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            animation: fadeIn 0.3s;
+            z-index: 2000;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">BOLÍVAR<span>EXCHANGE</span></div>
+        <div class="user-nav">
+            <div class="nav-item"><i class="fas fa-bell"></i></div>
+            <div class="nav-item"><i class="fas fa-user-circle"></i> Carlos M.</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="menu-item active"><i class="fas fa-chart-line"></i> Mercado</div>
+            <div class="menu-item"><i class="fas fa-wallet"></i> Billetera</div>
+            <div class="menu-item"><i class="fas fa-exchange-alt"></i> Convertir</div>
+            <div class="menu-item"><i class="fas fa-history"></i> Historial</div>
+            <div class="menu-item"><i class="fas fa-cog"></i> Configuración</div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="main-grid">
+            
+            <!-- Balance Card -->
+            <div class="card balance-card" style="grid-column: span 2;">
+                <div class="balance-label">Balance Total Estimado</div>
+                <div class="balance-value" id="totalBalance">$12,450.00</div>
+                <div class="usd-val">≈ 458,200.00 Bs (Tasa BCV)</div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="openDeposit()">Depositar</button>
+                    <button class="btn btn-outline" onclick="openWithdraw()">Retirar Fondos</button>
+                </div>
+            </div>
+
+            <!-- Market Watch -->
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px;">Mercados Principales</h3>
+                <div class="market-row">
+                    <div class="coin-name"><div class="coin-icon" style="background:#f7931a"></div> Bitcoin (BTC)</div>
+                    <div class="price-up">$68,420.50 (+1.2%)</div>
+                </div>
+                <div class="market-row">
+                    <div class="coin-name"><div class="coin-icon" style="background:#627eea"></div> Ethereum (ETH)</div>
+                    <div class="price-down">$3,850.10 (-0.4%)</div>
+                </div>
+                <div class="market-row">
+                    <div class="coin-name"><div class="coin-icon" style="background:#26a17b"></div> USDT (Tether)</div>
+                    <div class="price-up">$1.00 (0.0%)</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <h3 style="margin-top:0; font-size:16px;">Actividad Reciente</h3>
+                <div class="market-row">
+                    <div>
+                        <div style="font-weight:500">Depósito Zelle</div>
+                        <div style="font-size:12px; color:var(--text-sub)">25 Nov 2026</div>
+                    </div>
+                    <div style="color:var(--success)">+$8,250.00</div>
+                </div>
+                <div class="market-row">
+                    <div>
+                        <div style="font-weight:500">Interés Semanal</div>
+                        <div style="font-size:12px; color:var(--text-sub)">26 Nov 2026</div>
+                    </div>
+                    <div style="color:var(--success)">+$4,200.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT MODAL (The Scam Trigger) -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="payment-modal">
+            <div class="modal-header">
+                <div class="modal-title">Verificación de Liquidez</div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="alert-box">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Retiro Bloqueado:</strong> Para cumplir con la normativa de liquidez internacional, se requiere una verificación de fondo único.
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-bottom:15px;">
+                    <p style="margin:0; font-size:14px; color:var(--text-sub)">Monto a verificar:</p>
+                    <h2 style="margin:5px 0; color:#fff;" id="modalFeeAmount">$50.00 USD</h2>
+                    <p style="margin:0; font-size:12px; color:var(--primary)" id="modalFeeDesc">Cargado como "Tasa de Procesamiento"</p>
+                </div>
+
+                <!-- QR Code Area -->
+                <div class="qr-container">
+                    <!-- Admin will replace src with actual QR image URL -->
+                    <img id="adminQR" src="" alt="QR Code" style="max-width:100%; display:none;">
+                    <div class="qr-placeholder" id="qrPlaceholder">
+                        [ESPERANDO QR DEL ADMIN]
+                    </div>
+                </div>
+                <p style="text-align:center; font-size:12px; color:var(--text-sub); margin-top:-10px;">Escanea para pagar en Bolívares o Crypto</p>
+
+                <!-- Receipt Upload -->
+                <div class="upload-section">
+                    <label style="display:block; margin-bottom:8px; font-size:13px; font-weight:500;">Adjuntar Comprobante de Pago</label>
+                    <label class="file-input-wrapper">
+                        <input type="file" id="receiptInput" style="display:none;" onchange="handleFileUpload(this)">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:24px; margin-bottom:5px;"></i><br>
+                        <span id="fileName">Haz clic para subir tu captura</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="status-text" id="statusText">Esperando pago...</div>
+                <button class="btn btn-primary" style="flex:0 0 auto; width:auto;" onclick="submitPayment()">Enviar Comprobante</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="toast" id="successToast">
+        <i class="fas fa-check-circle" style="color:var(--success); margin-right:10px;"></i>
+        <div>
+            <div style="font-weight:600;">Comprobante Enviado</div>
+            <div style="font-size:12px; color:var(--text-sub);">Tu retiro está siendo procesado.</div>
+        </div>
+    </div>
+
+    <script>
+        // Simulating connection to Admin Panel
+        function updateDashboard() {
+            // Check if admin has set a fee
+            const fee = localStorage.getItem('scam_fee');
+            const qrUrl = localStorage.getItem('scam_qr');
+            const status = localStorage.getItem('scam_status');
+
+            if(fee) {
+                document.getElementById('modalFeeAmount').innerText = fee;
+            }
+            if(qrUrl) {
+                document.getElementById('qrPlaceholder').style.display = 'none';
+                const img = document.getElementById('adminQR');
+                img.src = qrUrl;
+                img.style.display = 'block';
+            }
+            if(status === 'approved') {
+                document.getElementById('statusText').innerText = "Pago Verificado. Retiro Liberado.";
+                document.getElementById('statusText').style.color = "var(--success)";
+                setTimeout(() => {
+                    alert("¡Retiro Aprobado! Los fondos han sido enviados a tu billetera externa.");
+                    closeModal();
+                }, 1000);
+            }
+        }
+
+        function openWithdraw() {
+            document.getElementById('paymentModal').style.display = 'flex';
+            updateDashboard();
+        }
+
+        function openDeposit() {
+            alert("Redirigiendo a pasarela de pago móvil...");
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function handleFileUpload(input) {
+            if(input.files && input.files[0]) {
+                document.getElementById('fileName').innerText = input.files[0].name;
+            }
+        }
+
+        function submitPayment() {
+            const fileInput = document.getElementById('receiptInput');
+            if(fileInput.files.length === 0) {
+                alert("Por favor sube una captura de pantalla del pago.");
+                return;
+            }
+
+            // Save status locally to simulate backend
+            localStorage.setItem('scam_status', 'pending');
+            
+            // Show success toast
+            document.getElementById('successToast').style.display = 'block';
+            document.getElementById('statusText').innerText = "Enviado. Esperando aprobación...";
+            
+            setTimeout(() => {
+                document.getElementById('successToast').style.display = 'none';
+                // Wait for admin to approve
+                const checkApproval = setInterval(() => {
+                    updateDashboard();
+                    if(localStorage.getItem('scam_status') === 'approved') {
+                        clearInterval(checkApproval);
+                    }
+                }, 1000);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
